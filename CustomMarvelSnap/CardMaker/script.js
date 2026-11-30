@@ -476,7 +476,7 @@ async function importCardFile(file) {
     setVal("nameOffsetY", nameObj.offsetY ?? 0);
     setVal("cost", stats.cost ?? "");
     setVal("power", stats.power ?? "");
-    const sCPoCpgk = document.getElementById("showCostPower"); if (sCPoCpgk) sCPoCpgk.checked = stats.showCostPower || true;
+    const sCPoCpgk = document.getElementById("showCostPower"); if (sCPoCpgk) sCPoCpgk.checked = stats.showCostPower !== false;
     setVal("description", desc.raw || "");
     setVal("imageZoom", mainImg.zoom ?? 0);
     const bgChk = document.getElementById("transparentBg"); if (bgChk) bgChk.checked = !!background.transparent;
@@ -984,15 +984,11 @@ const ctx = cardCanvas.getContext("2d");
 const placeholderImage = new Image();
 placeholderImage.src = "../res/img/default_cards/default.png";
 placeholderImage.onload = () => {
+  if (lastRenderedSettings !== null) return;
   ctx.drawImage(placeholderImage, 0, 0, cardCanvas.width, cardCanvas.height);
 };
 
-// Request image update every 2000ms
-setInterval(() => {
-  if (!isRendering) {
-    renderCard(true);
-  }
-}, 2000);
+renderCard(true);
 
 // ------------------------------------------------------------
 // Canvas-area drag & drop for main and title images

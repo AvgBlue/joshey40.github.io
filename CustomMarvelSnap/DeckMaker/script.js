@@ -105,51 +105,36 @@ for (let i = 1; i <= 12; i++) {
     }
     // Add long press to each card slot -> remove card from deck
     if (card_slot) {
-        let timer;
-        let isLongPress = false;
-        card_slot.addEventListener("touchstart", () => {
-            // Timer
+        let timer = null;
+        let longPressHandled = false;
+        const cancelTimer = () => {
+            clearTimeout(timer);
+            timer = null;
+        };
+        card_slot.addEventListener("pointerdown", (event) => {
+            longPressHandled = false;
+            cancelTimer();
+            if (event.button !== 0) return;
             timer = setTimeout(() => {
+                timer = null;
+                longPressHandled = true;
                 handleCardLongClick(i);
-                isLongPress = true;
             }, 1000); // 1 second long press
         });
-        card_slot.addEventListener("touchend", () => {
-            clearTimeout(timer); // Clear the timer if the touch is released before 1 second
-            if (isLongPress) {
-                isLongPress = false; // Reset the long press state
-            } else {
-                handleCardShortClick(i);
-            }
+        card_slot.addEventListener("pointerup", (event) => {
+            if (event.button !== 0 || timer === null) return;
+            cancelTimer();
+            handleCardShortClick(i);
         });
-        card_slot.addEventListener("touchcancel", () => {
-            clearTimeout(timer); // Clear the timer if the touch is canceled
-        });
-        card_slot.addEventListener("touchmove", (event) => {
-            clearTimeout(timer); // Clear the timer if the touch is moved
-        });
+        card_slot.addEventListener("pointerleave", cancelTimer);
+        card_slot.addEventListener("pointercancel", cancelTimer);
+        // Right click on desktop, long press on some touch devices
         card_slot.addEventListener("contextmenu", (event) => {
-            event.preventDefault(); // Prevent the default context menu
-            clearTimeout(timer); // Clear the timer if the context menu is opened
+            event.preventDefault();
+            cancelTimer();
+            if (longPressHandled) return;
+            longPressHandled = true;
             handleCardLongClick(i);
-        });
-        card_slot.addEventListener("mousedown", () => {
-            // Timer
-            timer = setTimeout(() => {
-                handleCardLongClick(i);
-                isLongPress = true;
-            }, 1000); // 1 second long press
-        });
-        card_slot.addEventListener("mouseup", () => {
-            clearTimeout(timer); // Clear the timer if the mouse is released before 1 second
-            if (isLongPress) {
-                isLongPress = false; // Reset the long press state
-            } else {
-                handleCardShortClick(i);
-            }
-        });
-        card_slot.addEventListener("mouseleave", () => {
-            clearTimeout(timer); // Clear the timer if the mouse leaves the card slot
         });
     }
 }
@@ -164,9 +149,6 @@ for (let i = 0; i < officialCards.length; i++) {
     button.style.width = "200px";
     button.style.margin = "5px";
     button.onclick = () => {
-        if (deck.length >= 12) {
-            return;
-        }
         if (deck.some(card => card.cid === officialCards[i].cid)) {
             // Remove the card if it already exists in the deck
             const index = deck.findIndex(card => card.cid === officialCards[i].cid);
@@ -174,6 +156,9 @@ for (let i = 0; i < officialCards.length; i++) {
                 deck.splice(index, 1);
             }
             updateDeck();
+            return;
+        }
+        if (deck.length >= 12) {
             return;
         }
         officialCards[i].currentSelectedVariant = -1; // Reset variant selection
@@ -205,7 +190,7 @@ function updateFilter() {
 
 function updateAddCardButtons() {
     const filteredCards = officialCards.filter(card => {
-        const matchesText = card.name.toLowerCase().includes(filterCards.text) || card.ability.toLowerCase().includes(filterCards.text);
+        const matchesText = card.name.toLowerCase().includes(filterCards.text) || (card.ability || "").toLowerCase().includes(filterCards.text);
         const matchesCost = filterCards.cost === "" || card.cost === parseInt(filterCards.cost);
         const matchesPower = filterCards.power === "" || card.power === parseInt(filterCards.power);
 

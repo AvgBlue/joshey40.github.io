@@ -17,23 +17,15 @@ async function getOfficialCards(includeVariants = true) {
             }
         }
     }
+    officialCards = officialCards.filter(card =>
+        card.status === "released" && card.source !== "None" && card.source !== "Not Available"
+    );
     for (let i = 0; i < officialCards.length; i++) {
         // Flavor text handling
-        if (officialCards[i].flavor && officialCards[i].flavor.length > 0) {
-            officialCards[i].ability = officialCards[i].flavor;
+        if (officialCards[i].flavor) {
+            officialCards[i].ability = officialCards[i].flavor.replace(/<\/?span>/g, "");
         }
-        officialCards[i].flavor = officialCards[i].flavor.replace("<span>", "").replace("</span>", "");
         delete officialCards[i].flavor;
-        // Remove unreleased cards
-        if (officialCards[i].status!== "released") {
-            officialCards.splice(i, 1);
-            i--;
-        }
-        // Remove unavailable cards
-        if (officialCards[i].source === "None" || officialCards[i].source === "Not Available") {
-            officialCards.splice(i, 1);
-            i--;
-        }
         // Clean up the variants if they exist
         if (officialCards[i].variants && officialCards[i].variants.length > 0) {
             for (let j = 0; j < officialCards[i].variants.length; j++) {

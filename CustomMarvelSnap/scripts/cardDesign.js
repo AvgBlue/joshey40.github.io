@@ -216,6 +216,15 @@ async function generatecard(
   offset = [0, 0, 0],
   finish = "none"
 ) {
+  await ensureFontsLoaded([
+    fontSelect,
+    "HelveticaNeueMediumCondensed",
+    "HelveticaNeueHeavyCondensed",
+    "HelveticaNeueMediumCondensedOblique",
+    "HelveticaNeueHeavyCondensedOblique",
+  ]);
+  cost = toStatString(cost);
+  power = toStatString(power);
   imagesBase64 = checkIfSpell(imagesBase64, power);
   // Art_Mask
   let artMask;
@@ -325,10 +334,10 @@ async function generatecard(
     }
     let costNumber = cost.toString().split("");
     let costWidth = numbersWidth[costNumber[0]] * multiply * scale;
+    costWidth *= multiply;
     for (let i = 1; i < costNumber.length; i++) {
       costWidth += (numbersWidth[costNumber[i]] - 14) * multiply * scale;
     }
-    costWidth *= multiply;
     let costX = 249 * scale - costWidth / 2;
     let costY = 65 * scale;
     for (let i = 0; i < costNumber.length; i++) {
@@ -482,7 +491,7 @@ async function generatecard(
   if (description[0] === "!" && (description.includes(">") || description.includes(objectiveArrow))) {
     isObjective = true;
     description = description.substring(1);
-    const isMobile = navigator.userAgentData.mobile;
+    const isMobile = navigator.userAgentData?.mobile ?? /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
     if (isMobile) {
       description = description.replace(objectiveArrow, ">");
     } else {
@@ -582,6 +591,17 @@ function loadImg(src) {
     img.onload = () => resolve(img);
     img.onerror = reject;
   });
+}
+
+async function ensureFontsLoaded(families) {
+  if (!document.fonts) return;
+  await Promise.allSettled(families.map((family) => document.fonts.load(`52px '${family}'`)));
+}
+
+function toStatString(value) {
+  if (value == null || value === "") return "";
+  const n = Number(value);
+  return Number.isFinite(n) ? String(Math.trunc(n)) : "";
 }
 
 function checkIfSpell(imagesBase64, power) {
