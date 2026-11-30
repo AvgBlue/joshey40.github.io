@@ -479,8 +479,9 @@ async function generatecard(
   completeCtx.fillStyle = "#ffffff";
   completeCtx.strokeStyle = "#000000";
   completeCtx.textAlign = "center";
-  completeCtx.textBaseline = "top";
+  completeCtx.textBaseline = "alphabetic";
   completeCtx.lineWidth = 1;
+  const baselineOffset = Math.round(52 * scale) * 0.784;
   const normalFont = `${Math.round(52 * scale)}px 'HelveticaNeueMediumCondensed'`;
   const boldFont = `${Math.round(52 * scale)}px 'HelveticaNeueHeavyCondensed'`;
   const italicFont = `${Math.round(52 * scale)}px 'HelveticaNeueMediumCondensedOblique'`;
@@ -555,12 +556,12 @@ async function generatecard(
       completeCtx.strokeText(
         seg.text,
         x + completeCtx.measureText(seg.text).width / 2,
-        y
+        y + baselineOffset
       );
       completeCtx.fillText(
         seg.text,
         x + completeCtx.measureText(seg.text).width / 2,
-        y
+        y + baselineOffset
       );
       x += completeCtx.measureText(seg.text).width;
     });
