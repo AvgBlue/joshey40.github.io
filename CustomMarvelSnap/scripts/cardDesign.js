@@ -504,7 +504,20 @@ async function generatecard(
   }
   if (objectiveLines.size > 0) {
     isObjective = true;
-    description = description.replace(/>/g, objectiveArrow);
+    // Only the first ">" after each "!" becomes the arrow; later ones stay
+    // as text. "\>" always renders as a plain ">".
+    let awaitingArrow = false;
+    description = description
+      .split("\n")
+      .map((line, i) => {
+        if (objectiveLines.has(i)) awaitingArrow = true;
+        return line.replace(/\\>|>/g, (match) => {
+          if (match === "\\>" || !awaitingArrow) return ">";
+          awaitingArrow = false;
+          return objectiveArrow;
+        });
+      })
+      .join("\n");
   }
   // The bundled description font maps the arrow code point to an empty glyph,
   // so the browser never falls back to a font that has it. Draw it as a shape.
