@@ -489,9 +489,21 @@ async function generatecard(
   description = description.trim();
   var isObjective = false;
   const objectiveArrow = "⮞";
-  if (description[0] === "!" && (description.includes(">") || description.includes(objectiveArrow))) {
+  // Any line starting with "!" gets the objective icon, so an objective can
+  // follow other text (e.g. "When drawn, ...\n!Objective: ... > ...").
+  const objectiveLines = new Set();
+  if (description.includes(">") || description.includes(objectiveArrow)) {
+    description = description
+      .split("\n")
+      .map((line, i) => {
+        if (line[0] !== "!") return line;
+        objectiveLines.add(i);
+        return line.substring(1);
+      })
+      .join("\n");
+  }
+  if (objectiveLines.size > 0) {
     isObjective = true;
-    description = description.substring(1);
     description = description.replace(/>/g, objectiveArrow);
   }
   // The bundled description font maps the arrow code point to an empty glyph,
@@ -536,11 +548,11 @@ async function generatecard(
       }
       totalWidth += completeCtx.measureText(seg.text).width;
     });
-    if (isObjective && i === 0) {
+    if (objectiveLines.has(i)) {
       totalWidth += 55 * scale + 10 * scale;
     }
     let x = 512 * scale - totalWidth / 2;
-    if (isObjective && i === 0) {
+    if (objectiveLines.has(i)) {
       const objectiveImg = await getPreloadedImage("../res/img/objective.png");
       const objectiveImgSize = 55 * scale;
       completeCtx.drawImage(
